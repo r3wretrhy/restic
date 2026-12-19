@@ -63,6 +63,9 @@ func splitPath(p string) []string {
 	if parts[0] == "" {
 		parts[0] = "/"
 	}
+	if len(parts) > 1 && parts[len(parts)-1] == "" {
+		parts = parts[:len(parts)-1]
+	}
 	return parts
 }
 
