@@ -93,6 +93,13 @@ var matchTests = []struct {
 	{"c:/foo/", "c:/foo/bar", true},
 	{"c:/foo/*/test.*", "c:/foo/bar/test.go", true},
 	{"c:/foo/*/bar/test.*", "c:/foo/bar/test.go", false},
+	{"/", "/", true},
+	{"/", "/foo/bar", true},
+	{"/", "foo/bar", false},
+	{"/*", "/", false},
+	{"*", "/", false},
+	{"/**", "/", true},
+	{"/foo/*", "/foo/", false},
 }
 
 func testpattern(t *testing.T, pattern, path string, shouldMatch bool) {
@@ -183,6 +190,11 @@ var childMatchTests = []struct {
 	{"/foo/*/baz", "/bar/baz", false},
 	{"/**/*", "/foo", true},
 	{"/**/bar", "/foo/bar", true},
+	{"/foo", "/", true},
+	{"/foo/bar", "/", true},
+	{"/*", "/", true},
+	{"/**", "/", true},
+	{"/", "/", true},
 }
 
 func testchildpattern(t *testing.T, pattern, path string, shouldMatch bool) {
@@ -275,6 +287,9 @@ var filterListTests = []struct {
 	{[]string{"/foo/bar/*", "!/foo/bar/[a-m]*"}, "/foo", false, true},
 	{[]string{"/foo/**/test.c"}, "/foo/bar/foo/bar/test.c", true, true},
 	{[]string{"/foo/*/test.c"}, "/foo/bar/foo/bar/test.c", false, false},
+	{[]string{"/foo/bar"}, "/", false, true},
+	{[]string{"/*"}, "/", false, true},
+	{[]string{"/"}, "/", true, true},
 }
 
 func TestList(t *testing.T) {
