@@ -1,0 +1,12 @@
+Bugfix: Do not attach an unrelated parent to command backups
+
+`backup --stdin-from-command` chose a parent snapshot before the backup
+path existed. With the default `host,paths` grouping, an empty path list
+matches every snapshot, so the latest snapshot of any path was recorded
+as the parent.
+
+Command backups now follow `--stdin` and do not set a parent snapshot.
+`--parent` is ignored for these backups as well. The command output is
+still read in full.
+
+https://github.com/restic/restic/issues/3641

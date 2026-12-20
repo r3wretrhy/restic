@@ -554,7 +554,10 @@ func runBackup(ctx context.Context, opts BackupOptions, gopts global.Options, te
 	}
 
 	var parentSnapshot *data.Snapshot
-	if !opts.Stdin {
+	// --stdin and --stdin-from-command have no backup paths yet, so parent
+	// selection would match the latest snapshot of any path. The stream is
+	// always read in full, and an explicit --parent is ignored as well.
+	if !opts.Stdin && !opts.StdinCommand {
 		parentSnapshot, err = findParentSnapshot(ctx, repo, opts, targets, timeStamp)
 		if err != nil {
 			return err

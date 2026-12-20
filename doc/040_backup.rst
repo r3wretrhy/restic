@@ -728,6 +728,12 @@ Restic uses the command exit code to determine whether the command succeeded. A
 non-zero exit code from the command causes restic to cancel the backup. This causes
 restic to fail with exit code 1. No snapshot will be created in this case.
 
+Snapshots created this way do not record a parent snapshot, and ``--parent``
+is ignored. The command output is always read in full. Selecting the latest
+snapshot in the repository would otherwise attach an unrelated backup, because
+the command has no filesystem path when the parent is chosen. ``--stdin``
+behaves the same way.
+
 Reading data from stdin
 ***********************
 
