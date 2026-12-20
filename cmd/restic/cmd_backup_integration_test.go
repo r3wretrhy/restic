@@ -640,6 +640,27 @@ func linkEqual(source, dest []string) bool {
 	return true
 }
 
+func TestStdinFromCommandDoesNotUseUnrelatedParent(t *testing.T) {
+	env, cleanup := withTestEnvironment(t)
+	defer cleanup()
+
+	testSetupBackupData(t, env)
+	testRunBackup(t, filepath.Dir(env.testdata), []string{"testdata"}, BackupOptions{}, env.gopts)
+	unrelated := testListSnapshots(t, env.gopts, 1)[0]
+
+	opts := BackupOptions{
+		StdinCommand:  true,
+		StdinFilename: "stdin",
+		// even an explicit parent must be ignored, same as --stdin
+		Parent: unrelated.String(),
+	}
+	testRunBackup(t, filepath.Dir(env.testdata), []string{"/bin/echo", "hello"}, opts, env.gopts)
+
+	latest, _ := testRunSnapshots(t, env.gopts)
+	rtest.Assert(t, latest != nil, "missing snapshot created from command")
+	rtest.Assert(t, latest.Parent == nil, "stdin-from-command recorded unrelated parent %v", latest.Parent)
+}
+
 func TestStdinFromCommand(t *testing.T) {
 	env, cleanup := withTestEnvironment(t)
 	defer cleanup()
